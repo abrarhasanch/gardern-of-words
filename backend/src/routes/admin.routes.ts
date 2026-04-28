@@ -1,20 +1,21 @@
-import { Router } from 'express';
+import { Router, RequestHandler } from 'express';
 import {
   getStats, listUsers, deleteUser,
   listMessages, featureMessage, deleteMessage, exportSection,
 } from '../controllers/admin.controller.js';
 import { authenticate, requireAdmin } from '../middleware/auth.middleware.js';
+import { h } from '../utils/handler.js';
 
 const router = Router();
 
-router.use(authenticate as never, requireAdmin as never);
+router.use(authenticate as RequestHandler, requireAdmin as RequestHandler);
 
-router.get('/stats',                 getStats as never);
-router.get('/users',                 listUsers as never);
-router.delete('/users/:id',          deleteUser as never);
-router.get('/messages',              listMessages as never);
-router.patch('/messages/:id/feature', featureMessage as never);
-router.delete('/messages/:id',       deleteMessage as never);
-router.get('/sections/:id/export',   exportSection as never);
+router.get('/stats',                  h(getStats));
+router.get('/users',                  h(listUsers));
+router.delete('/users/:id',           h(deleteUser));
+router.get('/messages',               h(listMessages));
+router.patch('/messages/:id/feature', h(featureMessage));
+router.delete('/messages/:id',        h(deleteMessage));
+router.get('/sections/:id/export',    h(exportSection));
 
 export default router;
