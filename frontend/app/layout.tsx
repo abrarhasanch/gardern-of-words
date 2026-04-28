@@ -1,18 +1,20 @@
 import type { Metadata } from 'next';
-import { Lora, DM_Sans } from 'next/font/google';
+import { Playfair_Display, Nunito } from 'next/font/google';
 import './globals.css';
 import { ToastProvider } from '@/components/ui/Toast';
 
-const lora = Lora({
+const playfair = Playfair_Display({
   subsets: ['latin'],
-  variable: '--font-lora',
+  variable: '--font-playfair',
   display: 'swap',
+  weight: ['600', '700'],
 });
 
-const dmSans = DM_Sans({
+const nunito = Nunito({
   subsets: ['latin'],
-  variable: '--font-dm-sans',
+  variable: '--font-nunito',
   display: 'swap',
+  weight: ['400', '500', '600'],
 });
 
 export const metadata: Metadata = {
@@ -23,7 +25,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className={`${lora.variable} ${dmSans.variable} antialiased`}>
+      <body className={`${playfair.variable} ${nunito.variable} antialiased`}>
         <ToastProvider />
         {children}
       </body>
