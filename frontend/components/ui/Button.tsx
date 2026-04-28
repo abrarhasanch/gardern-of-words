@@ -9,9 +9,9 @@ interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const variants = {
-  primary:   'bg-[--accent] text-white hover:opacity-90',
-  secondary: 'border border-[--accent] text-[--accent] hover:bg-[--accent]/10',
-  ghost:     'text-stone-600 hover:bg-stone-100',
+  primary:   'bg-[--rose] text-white hover:opacity-90',
+  secondary: 'border border-[--rose] text-[--rose] hover:bg-[--rose]/10',
+  ghost:     'text-[--forest]/70 hover:bg-[--mist]',
   danger:    'bg-red-500 text-white hover:bg-red-600',
 };
 
