@@ -1,8 +1,8 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { getMessages, createMessage } from '../controllers/message.controller.js';
-import { authenticate } from '../middleware/auth.middleware.js';
-import { validate } from '../middleware/validate.middleware.js';
+import { getMessages, createMessage } from '../controllers/message.controller';
+import { authenticate } from '../middleware/auth.middleware';
+import { validate } from '../middleware/validate.middleware';
 
 const router = Router();
 

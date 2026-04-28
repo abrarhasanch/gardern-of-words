@@ -1,6 +1,6 @@
 import { Router } from 'express';
-import { getGarden } from '../controllers/garden.controller.js';
-import { authenticate } from '../middleware/auth.middleware.js';
+import { getGarden } from '../controllers/garden.controller';
+import { authenticate } from '../middleware/auth.middleware';
 
 const router = Router();
 

@@ -1,8 +1,8 @@
 import { Response } from 'express';
 import { RowDataPacket } from 'mysql2';
-import { pool } from '../config/db.js';
-import { AuthRequest, Badge, FlowerData } from '../types/index.js';
-import { successResponse, errorResponse } from '../utils/response.js';
+import { pool } from '../config/db';
+import { AuthRequest, Badge, FlowerData } from '../types/index';
+import { successResponse, errorResponse } from '../utils/response';
 
 export const getGarden = async (req: AuthRequest, res: Response) => {
   const { sectionId } = req.params;

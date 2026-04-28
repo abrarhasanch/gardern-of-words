@@ -1,8 +1,8 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { toggleReaction } from '../controllers/reaction.controller.js';
-import { authenticate } from '../middleware/auth.middleware.js';
-import { validate } from '../middleware/validate.middleware.js';
+import { toggleReaction } from '../controllers/reaction.controller';
+import { authenticate } from '../middleware/auth.middleware';
+import { validate } from '../middleware/validate.middleware';
 
 const router = Router();
 

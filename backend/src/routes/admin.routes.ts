@@ -2,8 +2,8 @@ import { Router } from 'express';
 import {
   getStats, listUsers, deleteUser,
   listMessages, featureMessage, deleteMessage, exportSection,
-} from '../controllers/admin.controller.js';
-import { authenticate, requireAdmin } from '../middleware/auth.middleware.js';
+} from '../controllers/admin.controller';
+import { authenticate, requireAdmin } from '../middleware/auth.middleware';
 
 const router = Router();
 

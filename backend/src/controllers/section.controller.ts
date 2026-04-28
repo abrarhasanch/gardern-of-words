@@ -1,9 +1,9 @@
 import { Request, Response } from 'express';
 import { v4 as uuidv4 } from 'uuid';
 import { RowDataPacket } from 'mysql2';
-import { pool } from '../config/db.js';
-import { successResponse, errorResponse } from '../utils/response.js';
-import { AuthRequest } from '../types/index.js';
+import { pool } from '../config/db';
+import { successResponse, errorResponse } from '../utils/response';
+import { AuthRequest } from '../types/index';
 
 export const listSections = async (_req: Request, res: Response) => {
   try {

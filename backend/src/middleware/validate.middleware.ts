@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import { ZodSchema } from 'zod';
-import { errorResponse } from '../utils/response.js';
+import { errorResponse } from '../utils/response';
 
 export const validate = (schema: ZodSchema) =>
   (req: Request, res: Response, next: NextFunction) => {

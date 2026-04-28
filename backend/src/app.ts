@@ -4,12 +4,12 @@ import cors from 'cors';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 
-import authRoutes     from './routes/auth.routes.js';
-import sectionRoutes  from './routes/section.routes.js';
-import gardenRoutes   from './routes/garden.routes.js';
-import messageRoutes  from './routes/message.routes.js';
-import reactionRoutes from './routes/reaction.routes.js';
-import adminRoutes    from './routes/admin.routes.js';
+import authRoutes     from './routes/auth.routes';
+import sectionRoutes  from './routes/section.routes';
+import gardenRoutes   from './routes/garden.routes';
+import messageRoutes  from './routes/message.routes';
+import reactionRoutes from './routes/reaction.routes';
+import adminRoutes    from './routes/admin.routes';
 
 const app = express();
 

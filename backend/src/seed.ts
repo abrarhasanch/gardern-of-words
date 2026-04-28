@@ -3,7 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import bcrypt from 'bcryptjs';
 import { v4 as uuidv4 } from 'uuid';
-import { pool } from './config/db.js';
+import { pool } from './config/db';
 
 const COLORS = ['#e879a3','#f97316','#a78bfa','#60a5fa','#34d399','#fb923c','#f472b6','#818cf8'];
 

@@ -1,8 +1,8 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { listSections, createSection, deleteSection, updateTheme } from '../controllers/section.controller.js';
-import { authenticate, requireAdmin } from '../middleware/auth.middleware.js';
-import { validate } from '../middleware/validate.middleware.js';
+import { listSections, createSection, deleteSection, updateTheme } from '../controllers/section.controller';
+import { authenticate, requireAdmin } from '../middleware/auth.middleware';
+import { validate } from '../middleware/validate.middleware';
 
 const router = Router();
 

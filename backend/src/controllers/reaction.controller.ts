@@ -1,9 +1,9 @@
 import { Response } from 'express';
 import { v4 as uuidv4 } from 'uuid';
 import { RowDataPacket } from 'mysql2';
-import { pool } from '../config/db.js';
-import { AuthRequest } from '../types/index.js';
-import { successResponse, errorResponse } from '../utils/response.js';
+import { pool } from '../config/db';
+import { AuthRequest } from '../types/index';
+import { successResponse, errorResponse } from '../utils/response';
 
 export const toggleReaction = async (req: AuthRequest, res: Response) => {
   const { messageId } = req.params;

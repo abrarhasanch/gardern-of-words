@@ -1,7 +1,7 @@
 import { Request, Response } from 'express';
 import { RowDataPacket } from 'mysql2';
-import { pool } from '../config/db.js';
-import { successResponse, errorResponse } from '../utils/response.js';
+import { pool } from '../config/db';
+import { successResponse, errorResponse } from '../utils/response';
 
 export const getStats = async (_req: Request, res: Response) => {
   try {

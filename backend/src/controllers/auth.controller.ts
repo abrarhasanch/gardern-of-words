@@ -3,9 +3,9 @@ import { v4 as uuidv4 } from 'uuid';
 import bcrypt from 'bcryptjs';
 import jwt, { SignOptions } from 'jsonwebtoken';
 import { RowDataPacket } from 'mysql2';
-import { pool } from '../config/db.js';
-import { successResponse, errorResponse } from '../utils/response.js';
-import { AuthRequest } from '../types/index.js';
+import { pool } from '../config/db';
+import { successResponse, errorResponse } from '../utils/response';
+import { AuthRequest } from '../types/index';
 
 const COLORS = ['#e879a3','#f97316','#a78bfa','#60a5fa','#34d399','#fb923c','#f472b6','#818cf8'];
 

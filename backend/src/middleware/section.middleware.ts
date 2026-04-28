@@ -1,8 +1,8 @@
 import { Response, NextFunction } from 'express';
 import { RowDataPacket } from 'mysql2';
-import { pool } from '../config/db.js';
-import { AuthRequest } from '../types/index.js';
-import { errorResponse } from '../utils/response.js';
+import { pool } from '../config/db';
+import { AuthRequest } from '../types/index';
+import { errorResponse } from '../utils/response';
 
 export const sameSection = async (req: AuthRequest, res: Response, next: NextFunction) => {
   const targetUserId = (req.params['userId'] || req.body.receiverId) as string | undefined;
