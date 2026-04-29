@@ -92,7 +92,7 @@ export function FlowerModal({ flower, onClose }: Props) {
   const isOwn       = user?.id === flower?.userId;
   const stage       = flower ? growthStage(flower.messageCount) : 0;
   const shapeIdx    = flower ? hashNumber(flower.userId) % 6 : 0;
-  const accentColor = flower?.flowerColor ?? 'var(--rose)';
+  const accentColor = flower?.flowerColor ?? '#c85a6e';
 
   return (
     <AnimatePresence>
@@ -180,7 +180,7 @@ export function FlowerModal({ flower, onClose }: Props) {
             {/* Content */}
             <div className="flex-1 overflow-y-auto p-4 space-y-3">
               {tab === 'messages' ? (
-                (messages?.length ?? 0) > 0
+                Array.isArray(messages) && messages.length > 0
                   ? (messages as MessageShape[]).map(m => (
                       <MessageCard key={m.id} msg={m} onReact={() => mutate()} accentColor={accentColor} />
                     ))
