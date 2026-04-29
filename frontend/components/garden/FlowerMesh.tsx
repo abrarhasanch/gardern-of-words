@@ -11,35 +11,35 @@ interface Props {
   position: [number, number, number];
   onClick:  () => void;
   hovered:  boolean;
+  selected: boolean;
   onHover:  (v: boolean) => void;
 }
 
-function getGrowthStage(count: number) {
+function getGrowthStage(count: number): 0 | 1 | 2 | 3 {
   if (count >= 20) return 3;
   if (count >= 10) return 2;
   if (count >= 5)  return 1;
   return 0;
 }
 
-export function FlowerMesh({ flower, position, onClick, hovered, onHover }: Props) {
+export function FlowerMesh({ flower, position, onClick, hovered, selected, onHover }: Props) {
   const groupRef  = useRef<THREE.Group>(null);
   const petalRefs = useRef<THREE.Mesh[]>([]);
 
-  const phase  = useMemo(() => (hashNumber(flower.userId) % 1000) / 1000 * Math.PI * 2, [flower.userId]);
-  const stage  = getGrowthStage(flower.messageCount);
-  const color  = new THREE.Color(flower.flowerColor);
-  const center = new THREE.Color(color).lerp(new THREE.Color('#ffffff'), 0.4);
-
+  const phase      = useMemo(() => (hashNumber(flower.userId) % 1000) / 1000 * Math.PI * 2, [flower.userId]);
+  const stage      = getGrowthStage(flower.messageCount);
+  const color      = new THREE.Color(flower.flowerColor);
+  const center     = new THREE.Color(flower.flowerColor).lerp(new THREE.Color('#ffffff'), 0.4);
   const stemHeight = 1.2 + stage * 0.4;
   const petalCount = 5 + stage;
   const petalScale = 0.18 + stage * 0.06;
-  const scale      = hovered ? 1.1 : 1.0;
+  const targetScale = selected ? 1.4 : hovered ? 1.1 : 1.0;
 
   useFrame(({ clock }) => {
     if (!groupRef.current) return;
     const t = clock.getElapsedTime();
     groupRef.current.rotation.z = Math.sin(t * 0.6 + phase) * 0.04;
-    groupRef.current.scale.setScalar(scale);
+    groupRef.current.scale.lerp(new THREE.Vector3(targetScale, targetScale, targetScale), 0.1);
 
     if (stage === 3) {
       petalRefs.current.forEach((p, i) => {
@@ -56,7 +56,6 @@ export function FlowerMesh({ flower, position, onClick, hovered, onHover }: Prop
       arr.push({
         key: i,
         pos: [Math.cos(angle) * r, stemHeight + 0.05, Math.sin(angle) * r] as [number, number, number],
-        angle,
       });
     }
     if (stage >= 1) {
@@ -66,7 +65,6 @@ export function FlowerMesh({ flower, position, onClick, hovered, onHover }: Prop
         arr.push({
           key: petalCount + i,
           pos: [Math.cos(angle) * r, stemHeight + 0.02, Math.sin(angle) * r] as [number, number, number],
-          angle,
         });
       }
     }
@@ -81,13 +79,11 @@ export function FlowerMesh({ flower, position, onClick, hovered, onHover }: Prop
       onPointerOver={() => onHover(true)}
       onPointerOut={() => onHover(false)}
     >
-      {/* Stem */}
       <mesh position={[0, stemHeight / 2, 0]} castShadow>
         <cylinderGeometry args={[0.04, 0.06, stemHeight, 8]} />
         <meshStandardMaterial color="#4a7c59" roughness={0.8} />
       </mesh>
 
-      {/* Petals */}
       {petals.map(({ key, pos }) => (
         <mesh
           key={key}
@@ -97,25 +93,30 @@ export function FlowerMesh({ flower, position, onClick, hovered, onHover }: Prop
           castShadow
         >
           <sphereGeometry args={[petalScale, 8, 6]} />
-          <meshStandardMaterial color={color} roughness={0.4} transparent opacity={0.92} />
+          <meshStandardMaterial
+            color={color}
+            roughness={0.4}
+            transparent
+            opacity={0.92}
+            emissive={selected ? color : undefined}
+            emissiveIntensity={selected ? 0.3 : 0}
+          />
         </mesh>
       ))}
 
-      {/* Center */}
       <mesh position={[0, stemHeight, 0]} castShadow>
         <sphereGeometry args={[petalScale * 0.8, 12, 10]} />
         <meshStandardMaterial
           color={center}
           roughness={0.2}
-          emissive={stage >= 2 ? center : undefined}
-          emissiveIntensity={stage >= 2 ? 0.4 : 0}
+          emissive={stage >= 2 || selected ? center : undefined}
+          emissiveIntensity={selected ? 0.8 : stage >= 2 ? 0.4 : 0}
         />
       </mesh>
 
-      {/* Name label on hover */}
-      {hovered && (
+      {(hovered || selected) && (
         <Html position={[0, stemHeight + 0.7, 0]} center>
-          <div className="bg-white/90 backdrop-blur-sm rounded-full px-3 py-1 text-xs font-medium text-stone-800 shadow-md whitespace-nowrap border border-stone-100">
+          <div className="bg-white/90 backdrop-blur-sm rounded-full px-3 py-1 text-xs font-medium text-[--forest] shadow-md whitespace-nowrap border border-[--mist]">
             {flower.name}
           </div>
         </Html>
