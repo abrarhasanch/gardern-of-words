@@ -47,25 +47,48 @@ export default function AdminPage() {
   if (!user || user.role !== 'ADMIN') return null;
 
   const deleteUser = async (id: string) => {
-    await api.delete(`/api/admin/users/${id}`);
-    toast.success('User deleted'); mutateUsers();
+    try {
+      await api.delete(`/api/admin/users/${id}`);
+      toast.success('User deleted'); mutateUsers();
+    } catch {
+      toast.error('Failed to delete user');
+    }
   };
   const deleteMsg = async (id: string) => {
-    await api.delete(`/api/admin/messages/${id}`);
-    toast.success('Message deleted'); mutateMessages();
+    try {
+      await api.delete(`/api/admin/messages/${id}`);
+      toast.success('Message deleted'); mutateMessages();
+    } catch {
+      toast.error('Failed to delete message');
+    }
   };
   const featureMsg = async (id: string, featured: boolean) => {
-    await api.patch(`/api/admin/messages/${id}/feature`, { featured });
-    toast.success(featured ? 'Featured!' : 'Unfeatured'); mutateMessages();
+    try {
+      await api.patch(`/api/admin/messages/${id}/feature`, { featured });
+      toast.success(featured ? 'Featured!' : 'Unfeatured'); mutateMessages();
+    } catch {
+      toast.error('Failed to update message');
+    }
   };
   const createSection = async () => {
-    await api.post('/api/sections', newSection);
-    toast.success('Section created'); mutateSections();
-    setNewSection({ name: '', code: '', theme: 'SPRING' });
+    if (!newSection.name.trim() || !newSection.code.trim()) {
+      toast.error('Name and code are required'); return;
+    }
+    try {
+      await api.post('/api/sections', newSection);
+      toast.success('Section created'); mutateSections();
+      setNewSection({ name: '', code: '', theme: 'SPRING' });
+    } catch {
+      toast.error('Failed to create section');
+    }
   };
   const deleteSection = async (id: string) => {
-    await api.delete(`/api/sections/${id}`);
-    toast.success('Section deleted'); mutateSections();
+    try {
+      await api.delete(`/api/sections/${id}`);
+      toast.success('Section deleted'); mutateSections();
+    } catch {
+      toast.error('Failed to delete section');
+    }
   };
   const exportSection = async (id: string, format: 'json' | 'csv') => {
     try {
@@ -255,7 +278,7 @@ export default function AdminPage() {
                       <td className="py-2 text-[--forest]/50">{m.section_name}</td>
                       <td className="py-2 text-[--forest]/40 text-xs">{timeAgo(m.created_at)}</td>
                       <td className="py-2 text-right flex gap-1 justify-end">
-                        <Button variant="secondary" size="sm" onClick={() => featureMsg(m.id, !m.is_featured)}>
+                        <Button variant="secondary" size="sm" onClick={() => featureMsg(m.id, m.is_featured !== 1)}>
                           {m.is_featured ? 'Unfeature' : 'Feature'}
                         </Button>
                         <Button variant="danger" size="sm" onClick={() => deleteMsg(m.id)}>Del</Button>
