@@ -1,8 +1,9 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { register, login, me } from '../controllers/auth.controller';
-import { authenticate } from '../middleware/auth.middleware';
-import { validate } from '../middleware/validate.middleware';
+import { register, login, me } from '../controllers/auth.controller.js';
+import { authenticate } from '../middleware/auth.middleware.js';
+import { validate } from '../middleware/validate.middleware.js';
+import { h, ah } from '../utils/handler.js';
 
 const router = Router();
 
@@ -18,8 +19,8 @@ const loginSchema = z.object({
   password: z.string().min(1),
 });
 
-router.post('/register', validate(registerSchema), register);
-router.post('/login',    validate(loginSchema),    login);
-router.get('/me',        authenticate as never,    me as never);
+router.post('/register', validate(registerSchema), h(register));
+router.post('/login',    validate(loginSchema),    h(login));
+router.get('/me',        authenticate as never,    ah(me));
 
 export default router;

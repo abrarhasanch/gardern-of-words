@@ -14,22 +14,23 @@ const THEME_CONFIG: Record<Theme, { sky: string; ground: string; fog: string }> 
 };
 
 interface Props {
-  flowers:  FlowerData[];
-  theme:    Theme;
-  onSelect: (userId: string) => void;
+  flowers:        FlowerData[];
+  theme:          Theme;
+  onSelect:       (userId: string) => void;
+  selectedUserId: string | null;
 }
 
 function flowerPosition(index: number, total: number): [number, number, number] {
   if (total <= 1) return [0, 0, 0];
-  const rings    = Math.ceil(Math.sqrt(total));
-  const ring     = Math.floor(index / rings);
+  const rings     = Math.ceil(Math.sqrt(total));
+  const ring      = Math.floor(index / rings);
   const idxInRing = index % rings;
-  const radius   = 3 + ring * 3.5;
-  const angle    = (idxInRing / rings) * Math.PI * 2 + ring * 0.5;
+  const radius    = 3 + ring * 3.5;
+  const angle     = (idxInRing / rings) * Math.PI * 2 + ring * 0.5;
   return [Math.cos(angle) * radius, 0, Math.sin(angle) * radius];
 }
 
-export function GardenScene({ flowers, theme, onSelect }: Props) {
+export function GardenScene({ flowers, theme, onSelect, selectedUserId }: Props) {
   const [hovered, setHovered] = useState<string | null>(null);
   const cfg = THEME_CONFIG[theme];
 
@@ -67,6 +68,7 @@ export function GardenScene({ flowers, theme, onSelect }: Props) {
           position={flowerPosition(i, flowers.length)}
           onClick={() => onSelect(flower.userId)}
           hovered={hovered === flower.userId}
+          selected={selectedUserId === flower.userId}
           onHover={(v) => handleHover(flower.userId, v)}
         />
       ))}

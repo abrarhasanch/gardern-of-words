@@ -47,25 +47,65 @@ export default function AdminPage() {
   if (!user || user.role !== 'ADMIN') return null;
 
   const deleteUser = async (id: string) => {
-    await api.delete(`/api/admin/users/${id}`);
-    toast.success('User deleted'); mutateUsers();
+    try {
+      await api.delete(`/api/admin/users/${id}`);
+      toast.success('User deleted'); mutateUsers();
+    } catch {
+      toast.error('Failed to delete user');
+    }
   };
   const deleteMsg = async (id: string) => {
-    await api.delete(`/api/admin/messages/${id}`);
-    toast.success('Message deleted'); mutateMessages();
+    try {
+      await api.delete(`/api/admin/messages/${id}`);
+      toast.success('Message deleted'); mutateMessages();
+    } catch {
+      toast.error('Failed to delete message');
+    }
   };
   const featureMsg = async (id: string, featured: boolean) => {
-    await api.patch(`/api/admin/messages/${id}/feature`, { featured });
-    toast.success(featured ? 'Featured!' : 'Unfeatured'); mutateMessages();
+    try {
+      await api.patch(`/api/admin/messages/${id}/feature`, { featured });
+      toast.success(featured ? 'Featured!' : 'Unfeatured'); mutateMessages();
+    } catch {
+      toast.error('Failed to update message');
+    }
   };
   const createSection = async () => {
-    await api.post('/api/sections', newSection);
-    toast.success('Section created'); mutateSections();
-    setNewSection({ name: '', code: '', theme: 'SPRING' });
+    if (!newSection.name.trim() || !newSection.code.trim()) {
+      toast.error('Name and code are required'); return;
+    }
+    try {
+      await api.post('/api/sections', newSection);
+      toast.success('Section created'); mutateSections();
+      setNewSection({ name: '', code: '', theme: 'SPRING' });
+    } catch {
+      toast.error('Failed to create section');
+    }
   };
   const deleteSection = async (id: string) => {
-    await api.delete(`/api/sections/${id}`);
-    toast.success('Section deleted'); mutateSections();
+    try {
+      await api.delete(`/api/sections/${id}`);
+      toast.success('Section deleted'); mutateSections();
+    } catch {
+      toast.error('Failed to delete section');
+    }
+  };
+  const exportSection = async (id: string, format: 'json' | 'csv') => {
+    try {
+      const res = await api.get(`/api/admin/sections/${id}/export?format=${format}`, {
+        responseType: 'blob',
+      });
+      const url = URL.createObjectURL(res.data as Blob);
+      const a   = document.createElement('a');
+      a.href     = url;
+      a.download = `section-${id}.${format}`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    } catch {
+      toast.error('Export failed');
+    }
   };
 
   const TABS: { key: AdminTab; label: string }[] = [
@@ -79,14 +119,14 @@ export default function AdminPage() {
   return (
     <div className="flex min-h-screen bg-[--background]">
       {/* Sidebar */}
-      <aside className="w-52 bg-white border-r border-stone-100 flex flex-col py-6 px-4 gap-1">
-        <h1 className="font-[family-name:var(--font-lora)] font-semibold text-stone-800 text-base mb-4 px-2">Admin Panel</h1>
+      <aside className="w-52 bg-[--paper] border-r border-[--mist] flex flex-col py-6 px-4 gap-1">
+        <h1 className="font-[family-name:var(--font-playfair)] font-semibold text-[--forest] text-base mb-4 px-2">Admin Panel</h1>
         {TABS.map(t => (
           <button
             key={t.key}
             onClick={() => setTab(t.key)}
             className={`text-left px-3 py-2 rounded-xl text-sm transition-colors ${
-              tab === t.key ? 'bg-[--accent]/10 text-[--accent] font-medium' : 'text-stone-600 hover:bg-stone-50'
+              tab === t.key ? 'bg-[--accent]/10 text-[--accent] font-medium' : 'text-[--forest]/70 hover:bg-[--mist]'
             }`}
           >
             {t.label}
@@ -103,7 +143,7 @@ export default function AdminPage() {
       <main className="flex-1 p-8 overflow-auto">
         {tab === 'overview' && stats && (
           <div className="space-y-6">
-            <h2 className="text-xl font-semibold text-stone-900">Overview</h2>
+            <h2 className="text-xl font-semibold text-[--forest]">Overview</h2>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
               {[
                 { label: 'Sections', value: stats.totals.total_sections },
@@ -113,12 +153,12 @@ export default function AdminPage() {
               ].map(s => (
                 <Card key={s.label} className="text-center">
                   <p className="text-3xl font-bold text-[--accent]">{s.value}</p>
-                  <p className="text-sm text-stone-500 mt-1">{s.label}</p>
+                  <p className="text-sm text-[--forest]/50 mt-1">{s.label}</p>
                 </Card>
               ))}
             </div>
             <Card>
-              <h3 className="font-medium text-stone-800 mb-4">Messages per Section</h3>
+              <h3 className="font-medium text-[--forest] mb-4">Messages per Section</h3>
               <ResponsiveContainer width="100%" height={200}>
                 <BarChart data={stats.msgPerSection}>
                   <XAxis dataKey="name" tick={{ fontSize: 12 }} />
@@ -129,15 +169,15 @@ export default function AdminPage() {
               </ResponsiveContainer>
             </Card>
             <Card>
-              <h3 className="font-medium text-stone-800 mb-3">Recent Activity</h3>
+              <h3 className="font-medium text-[--forest] mb-3">Recent Activity</h3>
               <div className="space-y-2">
                 {stats.recentActivity.map(a => (
-                  <div key={a.id} className="flex items-start justify-between gap-4 py-2 border-b border-stone-50 last:border-0">
+                  <div key={a.id} className="flex items-start justify-between gap-4 py-2 border-b border-[--mist] last:border-0">
                     <div>
-                      <p className="text-sm text-stone-700 line-clamp-1">{a.content}</p>
-                      <p className="text-xs text-stone-400">To {a.receiver_name} · {a.section_name}</p>
+                      <p className="text-sm text-[--forest]/70 line-clamp-1">{a.content}</p>
+                      <p className="text-xs text-[--forest]/40">To {a.receiver_name} · {a.section_name}</p>
                     </div>
-                    <p className="text-xs text-stone-400 whitespace-nowrap">{timeAgo(a.created_at)}</p>
+                    <p className="text-xs text-[--forest]/40 whitespace-nowrap">{timeAgo(a.created_at)}</p>
                   </div>
                 ))}
               </div>
@@ -147,9 +187,9 @@ export default function AdminPage() {
 
         {tab === 'sections' && (
           <div className="space-y-6">
-            <h2 className="text-xl font-semibold text-stone-900">Sections</h2>
+            <h2 className="text-xl font-semibold text-[--forest]">Sections</h2>
             <Card>
-              <h3 className="font-medium text-stone-800 mb-4">Create Section</h3>
+              <h3 className="font-medium text-[--forest] mb-4">Create Section</h3>
               <div className="flex gap-3 flex-wrap">
                 <input value={newSection.name} onChange={e => setNewSection(p => ({ ...p, name: e.target.value }))}
                   placeholder="Name" className="border rounded-xl px-3 py-2 text-sm flex-1 min-w-0 outline-none" />
@@ -164,21 +204,21 @@ export default function AdminPage() {
             </Card>
             <Card>
               <table className="w-full text-sm">
-                <thead><tr className="text-left text-stone-500 border-b border-stone-100">
+                <thead><tr className="text-left text-[--forest]/50 border-b border-[--mist]">
                   <th className="pb-2">Name</th><th className="pb-2">Code</th><th className="pb-2">Theme</th><th className="pb-2">Members</th><th />
                 </tr></thead>
                 <tbody>
                   {(sections || []).map(s => (
-                    <tr key={s.id} className="border-b border-stone-50 last:border-0">
+                    <tr key={s.id} className="border-b border-[--mist] last:border-0">
                       <td className="py-2 font-medium">{s.name}</td>
                       <td className="py-2">
                         <button onClick={() => { navigator.clipboard.writeText(s.code); toast.success('Copied!'); }}
-                          className="font-mono bg-stone-100 px-2 py-0.5 rounded text-xs hover:bg-stone-200">
+                          className="font-mono bg-[--mist] px-2 py-0.5 rounded text-xs hover:bg-[--mist]">
                           {s.code}
                         </button>
                       </td>
-                      <td className="py-2 text-stone-500">{s.theme}</td>
-                      <td className="py-2 text-stone-500">{s.member_count}</td>
+                      <td className="py-2 text-[--forest]/50">{s.theme}</td>
+                      <td className="py-2 text-[--forest]/50">{s.member_count}</td>
                       <td className="py-2 text-right">
                         <Button variant="danger" size="sm" onClick={() => deleteSection(s.id)}>Delete</Button>
                       </td>
@@ -192,22 +232,22 @@ export default function AdminPage() {
 
         {tab === 'users' && (
           <div className="space-y-4">
-            <h2 className="text-xl font-semibold text-stone-900">Students</h2>
+            <h2 className="text-xl font-semibold text-[--forest]">Students</h2>
             <Card>
               <table className="w-full text-sm">
-                <thead><tr className="text-left text-stone-500 border-b border-stone-100">
+                <thead><tr className="text-left text-[--forest]/50 border-b border-[--mist]">
                   <th className="pb-2">Name</th><th className="pb-2">Email</th><th className="pb-2">Section</th><th className="pb-2">Joined</th><th />
                 </tr></thead>
                 <tbody>
                   {(users || []).map(u => (
-                    <tr key={u.id} className="border-b border-stone-50 last:border-0">
+                    <tr key={u.id} className="border-b border-[--mist] last:border-0">
                       <td className="py-2 flex items-center gap-2">
                         <span className="w-3 h-3 rounded-full flex-shrink-0" style={{ background: u.flower_color }} />
                         {u.name}
                       </td>
-                      <td className="py-2 text-stone-500">{u.email}</td>
-                      <td className="py-2 text-stone-500">{u.section_name}</td>
-                      <td className="py-2 text-stone-400 text-xs">{new Date(u.created_at).toLocaleDateString()}</td>
+                      <td className="py-2 text-[--forest]/50">{u.email}</td>
+                      <td className="py-2 text-[--forest]/50">{u.section_name}</td>
+                      <td className="py-2 text-[--forest]/40 text-xs">{new Date(u.created_at).toLocaleDateString()}</td>
                       <td className="py-2 text-right">
                         <Button variant="danger" size="sm" onClick={() => deleteUser(u.id)}>Remove</Button>
                       </td>
@@ -221,24 +261,24 @@ export default function AdminPage() {
 
         {tab === 'messages' && (
           <div className="space-y-4">
-            <h2 className="text-xl font-semibold text-stone-900">Messages</h2>
+            <h2 className="text-xl font-semibold text-[--forest]">Messages</h2>
             <Card>
               <table className="w-full text-sm">
-                <thead><tr className="text-left text-stone-500 border-b border-stone-100">
+                <thead><tr className="text-left text-[--forest]/50 border-b border-[--mist]">
                   <th className="pb-2">Content</th><th className="pb-2">To</th><th className="pb-2">Section</th><th className="pb-2">Date</th><th />
                 </tr></thead>
                 <tbody>
                   {(messages || []).map(m => (
-                    <tr key={m.id} className="border-b border-stone-50 last:border-0">
+                    <tr key={m.id} className="border-b border-[--mist] last:border-0">
                       <td className="py-2 max-w-xs">
-                        <p className="line-clamp-2 text-stone-700">{m.content}</p>
+                        <p className="line-clamp-2 text-[--forest]/70">{m.content}</p>
                         {m.is_featured === 1 && <span className="text-xs text-amber-600">⭐ Featured</span>}
                       </td>
-                      <td className="py-2 text-stone-500">{m.receiver_name}</td>
-                      <td className="py-2 text-stone-500">{m.section_name}</td>
-                      <td className="py-2 text-stone-400 text-xs">{timeAgo(m.created_at)}</td>
+                      <td className="py-2 text-[--forest]/50">{m.receiver_name}</td>
+                      <td className="py-2 text-[--forest]/50">{m.section_name}</td>
+                      <td className="py-2 text-[--forest]/40 text-xs">{timeAgo(m.created_at)}</td>
                       <td className="py-2 text-right flex gap-1 justify-end">
-                        <Button variant="secondary" size="sm" onClick={() => featureMsg(m.id, !m.is_featured)}>
+                        <Button variant="secondary" size="sm" onClick={() => featureMsg(m.id, m.is_featured !== 1)}>
                           {m.is_featured ? 'Unfeature' : 'Feature'}
                         </Button>
                         <Button variant="danger" size="sm" onClick={() => deleteMsg(m.id)}>Del</Button>
@@ -253,23 +293,23 @@ export default function AdminPage() {
 
         {tab === 'export' && (
           <div className="space-y-4">
-            <h2 className="text-xl font-semibold text-stone-900">Export</h2>
+            <h2 className="text-xl font-semibold text-[--forest]">Export</h2>
             {(sections || []).map(s => (
               <Card key={s.id}>
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="font-medium">{s.name}</p>
-                    <p className="text-sm text-stone-500">{s.member_count} members</p>
+                    <p className="text-sm text-[--forest]/70">{s.member_count} members</p>
                   </div>
                   <div className="flex gap-2">
-                    <a href={`${process.env.NEXT_PUBLIC_API_URL}/api/admin/sections/${s.id}/export?format=json`}
-                      className="text-sm border border-stone-200 rounded-full px-3 py-1.5 hover:bg-stone-50 transition">
+                    <button onClick={() => exportSection(s.id, 'json')}
+                      className="text-sm text-[--forest] border border-[--mist] rounded-full px-3 py-1.5 hover:bg-[--mist] transition">
                       JSON
-                    </a>
-                    <a href={`${process.env.NEXT_PUBLIC_API_URL}/api/admin/sections/${s.id}/export?format=csv`}
-                      className="text-sm border border-stone-200 rounded-full px-3 py-1.5 hover:bg-stone-50 transition">
+                    </button>
+                    <button onClick={() => exportSection(s.id, 'csv')}
+                      className="text-sm text-[--forest] border border-[--mist] rounded-full px-3 py-1.5 hover:bg-[--mist] transition">
                       CSV
-                    </a>
+                    </button>
                   </div>
                 </div>
               </Card>

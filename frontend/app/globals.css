@@ -3,23 +3,47 @@
 @tailwind utilities;
 
 :root {
-  --accent: #e879a3;
-  --background: #fdf8f0;
-  --foreground: #1c1917;
+  --cream:      #fdf6e8;
+  --forest:     #1e2d1f;
+  --rose:       #c85a6e;
+  --sage:       #5a8c6a;
+  --amber:      #e8a23c;
+  --paper:      #fffbf2;
+  --mist:       #f0e8d8;
+  /* backward-compat aliases */
+  --accent:     var(--rose);
+  --background: var(--cream);
+  --foreground: var(--forest);
 }
 
 body {
   color: var(--foreground);
   background: var(--background);
-  font-family: var(--font-dm-sans), system-ui, sans-serif;
+  font-family: var(--font-nunito), 'Nunito', system-ui, sans-serif;
 }
 
 h1, h2, h3 {
-  font-family: var(--font-lora), Georgia, serif;
+  font-family: var(--font-playfair), 'Playfair Display', Georgia, serif;
 }
 
 @layer utilities {
   .text-balance { text-wrap: balance; }
+}
+
+/* Grain texture overlay */
+.grain-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 100;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  background-size: 256px 256px;
+}
+
+/* Radial glow for landing demo flowers */
+.bg-radial-glow {
+  background: radial-gradient(ellipse at 60% 75%, rgba(200,90,110,0.15) 0%, rgba(232,162,60,0.08) 45%, transparent 70%);
 }
 
 /* === Garden 2D animations === */
@@ -59,6 +83,31 @@ h1, h2, h3 {
   transition: filter 0.3s ease-in-out;
 }
 
-.cursor-shovel {
-  cursor: crosshair;
+.cursor-shovel { cursor: crosshair; }
+
+/* Cloud pure-CSS drift */
+@keyframes drift {
+  from { transform: translateX(-200px); }
+  to   { transform: translateX(calc(100vw + 200px)); }
 }
+
+.animate-drift {
+  animation: drift var(--drift-duration, 90s) linear infinite;
+}
+
+/* Sun easter egg blink */
+@keyframes sun-blink {
+  0%, 80%, 100% { opacity: 1; }
+  85%            { opacity: 0.15; }
+  90%            { opacity: 1; }
+  93%            { opacity: 0.15; }
+  96%            { opacity: 1; }
+}
+.sun-blink { animation: sun-blink 3s ease-in-out infinite; }
+
+/* Primary CTA pulse */
+@keyframes btn-pulse {
+  0%, 100% { box-shadow: 0 8px 25px -5px rgba(200,90,110,0.40); }
+  50%       { box-shadow: 0 12px 35px -5px rgba(200,90,110,0.65); }
+}
+.btn-pulse { animation: btn-pulse 2.5s ease-in-out infinite; }
