@@ -86,6 +86,12 @@ export function GardenCanvas({ flowers, theme, onSelect, selectedUserId }: Props
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isViewing]);
 
+  useEffect(() => {
+    return () => {
+      if (sunHoverTimer.current) clearTimeout(sunHoverTimer.current);
+    };
+  }, []);
+
   const handleSunMouseEnter = () => {
     sunHoverTimer.current = setTimeout(() => setSunBlinking(true), 2000);
   };
