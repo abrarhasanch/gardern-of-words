@@ -60,7 +60,13 @@ export default function LoginPage() {
       };
       setAuth(token, user);
       toast.success(`Welcome back, ${user.name}!`);
-      router.push(user.role === 'ADMIN' ? '/admin' : `/garden/${user.sectionId}`);
+      if (user.role === 'ADMIN') {
+        router.push('/admin');
+      } else if (user.sectionId) {
+        router.push(`/garden/${user.sectionId}`);
+      } else {
+        router.push('/login');
+      }
     } catch {
       setShake(true);
       setTimeout(() => setShake(false), 600);

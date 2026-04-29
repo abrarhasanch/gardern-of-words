@@ -70,7 +70,7 @@ export default function RegisterPage() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
 
-  const set = (k: string) => (e: React.ChangeEvent<HTMLInputElement>) =>
+  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setForm(f => ({ ...f, [k]: e.target.value }));
 
   const validate = () => {
@@ -98,7 +98,11 @@ export default function RegisterPage() {
       };
       setAuth(token, user);
       toast.success('Welcome to the garden!');
-      router.push(`/garden/${user.sectionId}`);
+      if (user.sectionId) {
+        router.push(`/garden/${user.sectionId}`);
+      } else {
+        router.push('/login');
+      }
     } catch (err: unknown) {
       const msg = (err as { response?: { data?: { error?: string } } })?.response?.data?.error || 'Registration failed';
       toast.error(msg);
